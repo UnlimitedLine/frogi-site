@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FROGI STREAM · حذف الحساب</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#07110d;--card:#0f1c17;--ink:#f2f5f3;--muted:#9fb0a8;--line:rgba(255,255,255,.10);--green:#9be205;--red:#e5484d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "IBM Plex Sans Arabic",system-ui,sans-serif}
+.wrap{max-width:620px;margin:0 auto;padding:40px 16px 60px}
+.brand{font-weight:700;letter-spacing:.08em;color:var(--green);font-size:14px}
+h1{font-size:30px;line-height:1.2;margin:6px 0 10px}
+p{color:var(--muted);margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;margin:20px 0}
+h2{font-size:18px;margin:0 0 8px}
+ul{margin:0;padding-inline-start:20px;color:var(--muted)}
+label{display:block;font-size:14px;margin:12px 0 6px}
+input{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:#081410;color:var(--ink);font:inherit}
+input:focus{outline:2px solid var(--green);outline-offset:1px}
+.check{display:flex;gap:10px;align-items:flex-start;margin:16px 0;color:var(--muted);font-size:14px}
+.check input{width:auto;margin-top:5px}
+button{width:100%;padding:13px;border:0;border-radius:12px;background:var(--red);color:#fff;font:600 16px inherit;font-family:inherit;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+.msg{margin-top:14px;font-size:15px;min-height:1.5em}
+.ok{color:var(--green)}.err{color:#ff8a8d}
+.lang{float:left;background:none;border:1px solid var(--line);color:var(--muted);width:auto;padding:6px 12px;font-size:13px}
+[dir=ltr] .lang{float:right}
+footer{color:var(--muted);font-size:13px;margin-top:30px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <button class="lang" id="lang" type="button">English</button>
+  <div class="brand">FROGI STREAM</div>
+  <h1 data-t="title"></h1>
+  <p data-t="intro"></p>
+
+  <div class="card">
+    <h2 data-t="inAppH"></h2>
+    <p data-t="inApp" style="margin:0"></p>
+  </div>
+
+  <div class="card">
+    <h2 data-t="whatH"></h2>
+    <ul>
+      <li data-t="w1"></li><li data-t="w2"></li><li data-t="w3"></li><li data-t="w4"></li>
+    </ul>
+    <h2 data-t="keepH" style="margin-top:14px"></h2>
+    <ul><li data-t="k1"></li><li data-t="k2"></li></ul>
+  </div>
+
+  <form class="card" id="f" autocomplete="on">
+    <h2 data-t="formH"></h2>
+    <label for="email" data-t="email"></label>
+    <input id="email" name="email" type="email" required autocomplete="email" dir="ltr">
+    <label for="pw" data-t="pw"></label>
+    <input id="pw" name="password" type="password" required autocomplete="current-password" dir="ltr">
+    <div class="check"><input id="sure" type="checkbox" required><label for="sure" data-t="sure" style="margin:0"></label></div>
+    <button id="go" type="submit" data-t="btn"></button>
+    <div class="msg" id="msg" role="status"></div>
+  </form>
+
+  <footer data-t="foot"></footer>
+</div>
+<script>
+const API = "https://lruzzoayezxyjhfyzpmb.supabase.co/functions/v1/frogi-api/account/delete-web";
+const T = {
+  ar: {
+    title: "حذف حساب FROGI STREAM",
+    intro: "من هنا تقدر تحذف حسابك في FROGI STREAM نهائياً، بدون ما تحتاج الشاشة.",
+    inAppH: "من داخل التطبيق",
+    inApp: "تقدر تحذفه كذلك من الشاشة: الإعدادات ← الاشتراك ← حذف الحساب.",
+    whatH: "وش ينحذف",
+    w1: "حسابك (الإيميل وكلمة المرور).", w2: "باقتك وساعات المشاهدة المتبقية.",
+    w3: "الأجهزة المربوطة بالحساب، وتطلع منها كلها.", w4: "سجل المدفوعات المربوط بالحساب، والمفضلة ومتابعة المشاهدة المحفوظة.",
+    keepH: "وش يبقى",
+    k1: "سجل الساعات المجانية الخاص بالشاشة نفسها (مو بحسابك)، عشان ما تتجدد بحساب جديد.",
+    k2: "الحذف فوري ونهائي، وما نقدر نرجّع الحساب أو الباقة بعده. الاشتراك المدفوع لا يُسترد.",
+    formH: "احذف حسابي", email: "الإيميل", pw: "كلمة المرور",
+    sure: "فاهم إن الحذف نهائي وإن باقتي بتنحذف معه.", btn: "احذف الحساب نهائياً",
+    busy: "جاري الحذف…", done: "تم حذف حسابك. شكراً لاستخدامك FROGI STREAM.",
+    bad: "الإيميل أو كلمة المرور غلط.", many: "محاولات كثيرة. جرّب بعد ساعة.", fail: "صار خطأ. جرّب مرة ثانية بعد شوي.",
+    foot: "FROGI STREAM من Unlimited Line®"
+  },
+  en: {
+    title: "Delete your FROGI STREAM account",
+    intro: "Use this page to permanently delete your FROGI STREAM account, without your TV.",
+    inAppH: "In the app",
+    inApp: "You can also delete it on the TV: Settings → Subscription → Delete account.",
+    whatH: "What is deleted",
+    w1: "Your account (e-mail and password).", w2: "Your plan and remaining viewing hours.",
+    w3: "The devices linked to the account, which are all signed out.", w4: "The payment records linked to the account, and saved favorites and watch progress.",
+    keepH: "What is kept",
+    k1: "The TV's own free-hours record (not tied to you), so a new account on that TV does not start over.",
+    k2: "Deletion is immediate and permanent; the account and plan cannot be restored. Paid plans are not refunded.",
+    formH: "Delete my account", email: "E-mail", pw: "Password",
+    sure: "I understand this is permanent and my plan is deleted with it.", btn: "Delete account permanently",
+    busy: "Deleting…", done: "Your account has been deleted. Thank you for using FROGI STREAM.",
+    bad: "Wrong e-mail or password.", many: "Too many attempts. Try again in an hour.", fail: "Something went wrong. Please try again shortly.",
+    foot: "FROGI STREAM by Unlimited Line®"
+  }
+};
+let lang = (new URLSearchParams(location.search).get("lang") || (navigator.language || "ar")).toLowerCase().startsWith("en") ? "en" : "ar";
+const $ = (id) => document.getElementById(id);
+function paint() {
+  document.documentElement.lang = lang; document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+  document.title = T[lang].title;
+  document.querySelectorAll("[data-t]").forEach((e) => e.textContent = T[lang][e.dataset.t]);
+  $("lang").textContent = lang === "ar" ? "English" : "العربية";
+}
+$("lang").onclick = () => { lang = lang === "ar" ? "en" : "ar"; paint(); };
+$("f").onsubmit = async (e) => {
+  e.preventDefault();
+  const m = $("msg"), b = $("go");
+  b.disabled = true; m.className = "msg"; m.textContent = T[lang].busy;
+  try {
+    const r = await fetch(API, { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: $("email").value.trim(), password: $("pw").value }) });
+    const j = await r.json().catch(() => ({}));
+    if (r.ok && j.ok) { m.className = "msg ok"; m.textContent = T[lang].done; $("f").reset(); return; }
+    m.className = "msg err";
+    m.textContent = j.error === "invalid_credentials" ? T[lang].bad : j.error === "rate_limited" ? T[lang].many : T[lang].fail;
+  } catch { m.className = "msg err"; m.textContent = T[lang].fail; }
+  b.disabled = false;
+};
+paint();
+</script>
+</body>
+</html>

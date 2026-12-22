@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>FROGI STREAM · حذف الحساب</title>
+<title>FROGI HOME · حذف الحساب</title>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#07110d;--card:#0f1c17;--ink:#f2f5f3;--muted:#9fb0a8;--line:rgba(255,255,255,.10);--green:#9be205;--red:#e5484d}
@@ -33,7 +33,7 @@ footer{color:var(--muted);font-size:13px;margin-top:30px}
 <body>
 <div class="wrap">
   <button class="lang" id="lang" type="button">English</button>
-  <div class="brand">FROGI STREAM</div>
+  <div class="brand">FROGI HOME</div>
   <h1 data-t="title"></h1>
   <p data-t="intro"></p>
 
@@ -68,8 +68,8 @@ footer{color:var(--muted);font-size:13px;margin-top:30px}
 const API = "https://lruzzoayezxyjhfyzpmb.supabase.co/functions/v1/frogi-api/account/delete-web";
 const T = {
   ar: {
-    title: "حذف حساب FROGI STREAM",
-    intro: "من هنا تقدر تحذف حسابك في FROGI STREAM نهائياً، بدون ما تحتاج الشاشة.",
+    title: "حذف حساب FROGI HOME",
+    intro: "من هنا تقدر تحذف حسابك في FROGI HOME نهائياً، بدون ما تحتاج الشاشة.",
     inAppH: "من داخل التطبيق",
     inApp: "تقدر تحذفه كذلك من الشاشة: الإعدادات ← الاشتراك ← حذف الحساب.",
     whatH: "وش ينحذف",
@@ -80,13 +80,13 @@ const T = {
     k2: "الحذف فوري ونهائي، وما نقدر نرجّع الحساب أو الباقة بعده. الاشتراك المدفوع لا يُسترد.",
     formH: "احذف حسابي", email: "الإيميل", pw: "كلمة المرور",
     sure: "فاهم إن الحذف نهائي وإن باقتي بتنحذف معه.", btn: "احذف الحساب نهائياً",
-    busy: "جاري الحذف…", done: "تم حذف حسابك. شكراً لاستخدامك FROGI STREAM.",
+    busy: "جاري الحذف…", done: "تم حذف حسابك. شكراً لاستخدامك FROGI HOME.",
     bad: "الإيميل أو كلمة المرور غلط.", many: "محاولات كثيرة. جرّب بعد ساعة.", fail: "صار خطأ. جرّب مرة ثانية بعد شوي.",
-    foot: "FROGI STREAM من Unlimited Line®"
+    foot: "FROGI HOME من Unlimited Line®"
   },
   en: {
-    title: "Delete your FROGI STREAM account",
-    intro: "Use this page to permanently delete your FROGI STREAM account, without your TV.",
+    title: "Delete your FROGI HOME account",
+    intro: "Use this page to permanently delete your FROGI HOME account, without your TV.",
     inAppH: "In the app",
     inApp: "You can also delete it on the TV: Settings → Subscription → Delete account.",
     whatH: "What is deleted",
@@ -97,9 +97,9 @@ const T = {
     k2: "Deletion is immediate and permanent; the account and plan cannot be restored. Paid plans are not refunded.",
     formH: "Delete my account", email: "E-mail", pw: "Password",
     sure: "I understand this is permanent and my plan is deleted with it.", btn: "Delete account permanently",
-    busy: "Deleting…", done: "Your account has been deleted. Thank you for using FROGI STREAM.",
+    busy: "Deleting…", done: "Your account has been deleted. Thank you for using FROGI HOME.",
     bad: "Wrong e-mail or password.", many: "Too many attempts. Try again in an hour.", fail: "Something went wrong. Please try again shortly.",
-    foot: "FROGI STREAM by Unlimited Line®"
+    foot: "FROGI HOME by Unlimited Line®"
   }
 };
 let lang = (new URLSearchParams(location.search).get("lang") || (navigator.language || "ar")).toLowerCase().startsWith("en") ? "en" : "ar";

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>FROGI HOME · حساب المراجعين</title>
+<style>
+:root{color-scheme:dark;--bg:#07110d;--card:#0f1c17;--ink:#f2f5f3;--muted:#9fb0a8;--line:rgba(255,255,255,.12);--green:#9be205}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "IBM Plex Sans Arabic","Segoe UI",Tahoma,system-ui,sans-serif}
+main{max-width:520px;margin:0 auto;padding:48px 16px}
+.brand{font-weight:700;color:var(--green);font-size:15px}
+h1{font-size:28px;line-height:1.3;margin:4px 0 20px}
+section{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px}
+[hidden]{display:none!important}
+p{color:var(--muted);margin:0 0 16px}
+label{display:block;margin:16px 0 6px}
+input{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:#081410;color:var(--ink);font:inherit;text-align:left}
+#code{letter-spacing:.4em;text-align:center;font-size:24px}
+input:focus-visible,button:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+button{width:100%;min-height:48px;margin-top:20px;border:0;border-radius:12px;background:var(--green);color:#0b1405;font:inherit;font-weight:700;cursor:pointer}
+button.quiet{background:none;border:1px solid var(--line);color:var(--ink);font-weight:400;margin-top:10px}
+button:disabled{opacity:.5;cursor:default}
+#msg{margin-top:16px;min-height:1.7em;color:#ffb0b2}
+</style>
+</head>
+<body>
+<main>
+  <div class="brand" dir="ltr" style="text-align:right">FROGI HOME</div>
+  <h1>حساب المراجعين</h1>
+  <section>
+    <form id="s1">
+      <p>اكتب بريدك وأضف قبل علامة @ <bdi dir="ltr">+review</bdi>. يصلك الرمز على بريدك المعتاد.</p>
+      <label for="email">البريد الإلكتروني</label>
+      <input id="email" type="email" dir="ltr" required placeholder="name+review@example.com" autocomplete="off">
+      <label for="pw">كلمة المرور</label>
+      <input id="pw" type="text" dir="ltr" required minlength="8" autocomplete="off" spellcheck="false">
+      <p style="margin:6px 0 0;font-size:15px">كلمة عشوائية جاهزة، ولك أن تغيّرها.</p>
+      <button>أرسل الرمز</button>
+    </form>
+    <form id="s2" hidden>
+      <p>وصلت رسالة فيها رمز من 6 أرقام. ابحث عنها في البريد غير المرغوب أيضًا.</p>
+      <label for="code">الرمز</label>
+      <input id="code" dir="ltr" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" required autocomplete="one-time-code">
+      <button>أنشئ الحساب</button>
+      <button type="button" class="quiet" id="again">أرسل رمزًا جديدًا</button>
+      <button type="button" class="quiet" id="back">غيّر البريد</button>
+    </form>
+    <div id="s3" hidden>
+      <p style="color:var(--green)">تم إنشاء الحساب. احفظ بياناته لخانة حساب التجربة في المتجرين.</p>
+      <label for="oe">البريد الإلكتروني</label><input id="oe" dir="ltr" readonly>
+      <label for="op">كلمة المرور</label><input id="op" dir="ltr" readonly>
+      <button type="button" id="copy">انسخ البيانات</button>
+      <p style="margin:16px 0 0">بعدها اكتب «جاهز» في المحادثة.</p>
+    </div>
+    <div id="msg" role="status" aria-live="polite"></div>
+  </section>
+</main>
+<script>
+(function(){
+  var API='https://lruzzoayezxyjhfyzpmb.supabase.co/functions/v1/frogi-api';
+  var $=function(i){return document.getElementById(i)};
+  var ABC='abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  function rnd(n){var a=new Uint32Array(n);crypto.getRandomValues(a);return Array.from(a,function(x){return ABC[x%ABC.length]}).join('')}
+  var id='review-'+rnd(20);
+  $('pw').value=rnd(14);
+  var ERR={email_taken:'هذا البريد له حساب من قبل. أضف كلمة أخرى، مثل \u2066+review2\u2069.',weak_password:'كلمة المرور قصيرة. اكتب 8 أحرف أو أكثر.',bad_request:'تأكد من البريد والرمز.',
+    code_invalid:'الرمز غير صحيح.',code_expired:'انتهى الرمز. اطلب رمزًا جديدًا.',too_many_attempts:'محاولات كثيرة. اطلب رمزًا جديدًا.',resend_wait:'انتظر دقيقة ثم اطلب رمزًا جديدًا.',
+    too_many_codes:'طلبت رموزًا كثيرة. جرّب لاحقًا.',rate_limited:'محاولات كثيرة. جرّب لاحقًا.',email_send_failed:'تعذّر إرسال الرسالة إلى هذا البريد. جرّب بريدًا آخر.'};
+  function say(t){$('msg').textContent=t||''}
+  function show(n){['s1','s2','s3'].forEach(function(s){$(s).hidden=s!==n});say('')}
+  async function call(path,body){
+    var bs=document.querySelectorAll('button');bs.forEach(function(b){b.disabled=true});say('');
+    try{
+      var r=await fetch(API+path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
+      var j=await r.json();
+      if(!r.ok){say(ERR[j.error]||'حدث خطأ. جرّب مرة أخرى.');return null}
+      return j;
+    }catch(e){say('تعذّر الاتصال. تأكد من الإنترنت.');return null}
+    finally{bs.forEach(function(b){b.disabled=false})}
+  }
+  var mail=function(){return $('email').value.trim().toLowerCase()};
+  $('s1').addEventListener('submit',async function(e){e.preventDefault();
+    if(await call('/signup',{verify:true,email:mail(),password:$('pw').value})){show('s2');$('code').value='';$('code').focus()}});
+  $('again').addEventListener('click',async function(){if(await call('/signup/resend',{email:mail()}))say('أرسلنا رمزًا جديدًا.')});
+  $('back').addEventListener('click',function(){show('s1');$('email').focus()});
+  $('s2').addEventListener('submit',async function(e){e.preventDefault();
+    if(await call('/signup/verify',{email:mail(),code:$('code').value,install_id:id,hardware_id:id,device_name:'Review setup page',platform:'web'})){
+      $('oe').value=mail();$('op').value=$('pw').value;show('s3');$('copy').focus()}});
+  $('copy').addEventListener('click',async function(){
+    var t='Email: '+$('oe').value+'\nPassword: '+$('op').value;
+    try{await navigator.clipboard.writeText(t);say('نُسخت البيانات.')}catch(e){$('op').select();say('انسخها يدويًا من الخانتين.')}});
+})();
+</script>
+</body>
+</html>

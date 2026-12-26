@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>FROGI HOME</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet">
+<!--
+  id.uline.site/tv: signing a TV in from any phone or computer, on any network. One step at a time:
+    1. the code on the TV   2. ULine ID   3. the IPTV provider's details, only when the account holds none
+  The steps after ULine ID are answered by the TV itself. What goes between this page and the TV is locked with a key
+  only the two have (TvLink.kt, tvLink.ts); the server (frogi-uline /tv/...) passes it on and cannot read it.
+  Looks like ULine ID's own sign-in page, whose pictures it uses; frogi-round.png is the app's own icon.
+-->
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;padding:20px;background:#0c0c0e url(https://id.uline.site/static/id/lines.svg) center/cover no-repeat fixed;color:#f4f3f0;font:400 16px/1.5 'IBM Plex Sans Arabic',Tahoma,Arial,sans-serif;color-scheme:dark}
+.card{width:min(400px,100%);background:#19191c;border:1px solid #313137;border-radius:26px;box-shadow:0 30px 80px -10px #000;padding:26px 26px 24px}
+form,.step{display:flex;flex-direction:column;gap:18px}
+h1,h2,p{margin:0}h1{font-size:29px;font-weight:600;line-height:1.35}
+.sub{margin-top:4px;color:#b1b0b8}
+.link-line{position:relative;display:flex;justify-content:space-between;align-items:center;width:172px;margin-bottom:18px}
+.link-line::before{content:"";position:absolute;inset:50% 24px auto;height:3px;margin-top:-1.5px;background:linear-gradient(90deg,#ffc83a,#ff7a2f,#f0508a)}
+.link-line img{position:relative;display:block;width:56px;height:56px;border-radius:14px;box-shadow:0 0 0 1px #3d3d44}
+.link-line img.round{border-radius:50%}
+.link-line span{position:relative;width:26px;height:26px;border-radius:50%;background:#ff8a3a;display:grid;place-items:center}
+.field label{display:block;margin-bottom:7px;font-weight:600;font-size:15px}
+.field small{display:block;margin-top:6px;font-size:14px;color:#b1b0b8}
+.box{display:flex;align-items:center;border:1px solid #6c6c76;border-radius:12px;background:#111113}
+.box:focus-within{border-color:#ffb648;box-shadow:0 0 0 1px #ffb648}
+.box input,.box textarea{flex:1;min-width:0;height:48px;border:0;border-radius:12px;background:none;padding:0 14px;font:inherit;color:inherit;outline:none;direction:ltr;text-align:left}
+.box textarea{height:120px;padding:12px 14px;resize:vertical;white-space:pre;overflow-x:auto}
+.box input::placeholder,.box textarea::placeholder{color:#8d8c96;opacity:1}
+.box input.code{text-align:center;font-size:24px;font-weight:600;letter-spacing:8px;text-transform:uppercase}
+.mask{-webkit-text-security:disc}
+.box button{width:48px;height:48px;border:0;background:none;padding:0;display:grid;place-items:center;cursor:pointer}
+.box button svg{fill:none;stroke:#b1b0b8;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.box button[aria-pressed=true] svg{stroke:#ffb648;stroke-width:2.2}
+.main,.other{width:100%;min-height:52px;border:0;border-radius:12px;background:#f4f3f0;color:#151517;font:600 17px 'IBM Plex Sans Arabic',Tahoma,sans-serif;cursor:pointer}
+.other{background:none;border:1px solid #5a5a64;color:#f4f3f0;margin-top:12px}
+button:disabled{opacity:.6;cursor:default}
+.main:focus-visible,.other:focus-visible{outline:2px solid #ffb648;outline-offset:3px}
+.note{border-radius:12px;padding:10px 14px;font-size:15px;background:#3a1a1a;color:#ffb9b3;overflow-wrap:anywhere}
+.who{display:flex;gap:7px;color:#b1b0b8;font-size:15px;min-width:0}.who b{font-weight:400;overflow-wrap:anywhere}.who i{font-style:normal;color:#ffb648}
+.wait{display:flex;gap:9px;padding:10px 0}.wait i{width:22px;height:9px;border-radius:9px;background:#ff8a3a;animation:w 1.2s infinite ease-in-out}.wait i:nth-child(2){animation-delay:.15s}.wait i:nth-child(3){animation-delay:.3s}
+@keyframes w{0%,70%,100%{opacity:.25}35%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.wait i{animation:none}}
+</style>
+</head>
+<body>
+<main class="card">
+  <div class="link-line"><img src="https://id.uline.site/static/id/mark.png" alt="ULine ID"><span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1d1d1f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><img class="round" src="frogi-round.png" alt="FROGI"></div>
+  <div id="at" aria-live="polite"></div>
+</main>
+<script>
+const API = "https://lruzzoayezxyjhfyzpmb.supabase.co/functions/v1/frogi-uline";
+const EYE = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg>';
+const T = {
+  ar: {
+    title: "ادخل على شاشتك", codeSub: "اكتب الرمز الظاهر على الشاشة التي أمامك.", code: "الرمز", go: "متابعة",
+    wait: "لحظة…", waitSub: "الشاشة تُكمل الدخول.",
+    exists: "لديك حساب FROGI", existsSub: "أدخل كلمة مروره مرة واحدة لربطه بحساب ULine ID. تبقى باقتك ومحفوظاتك كما هي.",
+    earlier: "هل لديك حساب FROGI ببريد آخر؟", earlierSub: "أدخل بياناته مرة واحدة، فتنتقل باقتك ومحفوظاتك معك.",
+    email: "البريد الإلكتروني", pass: "كلمة المرور", link: "ربط حسابي السابق", none: "ليس لدي حساب سابق",
+    iptv: "بيانات مزود الخدمة", iptvSub: "تكتبها مرة واحدة. تُحفظ مشفّرة في حسابك، وتدخل بها أي شاشة أخرى تلقائيًا.",
+    server: "عنوان الخادم", user: "اسم المستخدم", send: "إرسال إلى الشاشة",
+    m3u: "رابط قائمة M3U", m3uSub: "لأكثر من قائمة، اكتب كل رابط في سطر.", epg: "رابط دليل البرامج EPG (اختياري)",
+    mix: "يبدو أن هذه بيانات حساب FROGI. اكتب البيانات التي زوّدك بها مزود الخدمة، أو اضغط الإرسال مرة أخرى إن كانت صحيحة.",
+    done: "تم الدخول", doneSub: "تابع على الشاشة.", eye: "إظهار كلمة المرور أو إخفاؤها",
+    wrongCode: "الرمز غير صحيح أو انتهت مدته. اكتب الرمز الظاهر على الشاشة الآن.", expired: "انتهت المدة. اكتب الرمز الظاهر على الشاشة الآن.",
+    many: "محاولات كثيرة. حاول مرة أخرى بعد قليل.", net: "تعذّر الاتصال. حاول مرة أخرى.", silent: "لم تصل إجابة من الشاشة. تأكد أنها تعمل، ثم حاول مرة أخرى.",
+    blocked: "هذا الحساب موقوف. تواصل مع الدعم.",
+  },
+  en: {
+    title: "Sign in on your TV", codeSub: "Type the code shown on the TV in front of you.", code: "Code", go: "Continue",
+    wait: "One moment…", waitSub: "Your TV is signing in.",
+    exists: "You have a FROGI account", existsSub: "Type its password once to link it to your ULine ID. Your plan and saved items stay as they are.",
+    earlier: "Do you have a FROGI account with another e-mail?", earlierSub: "Type its details once, and your plan and saved items come with you.",
+    email: "E-mail", pass: "Password", link: "Link my account", none: "I have no earlier account",
+    iptv: "Service provider details", iptvSub: "Type them once. They are saved encrypted in your account, and every other TV signs in with them by itself.",
+    server: "Server URL", user: "Username", send: "Send to TV",
+    m3u: "M3U playlist link", m3uSub: "For more than one playlist, put each link on its own line.", epg: "Programme guide (EPG) link, optional",
+    mix: "These look like your FROGI details. Type the ones your service provider gave you, or press Send again if they are right.",
+    done: "Signed in", doneSub: "Continue on your TV.", eye: "Show or hide the password",
+    wrongCode: "That code is wrong or has expired. Type the code on the TV now.", expired: "Time ran out. Type the code on the TV now.",
+    many: "Too many attempts. Try again in a little while.", net: "No connection. Please try again.", silent: "The TV did not answer. Check that it is on, then try again.",
+    blocked: "This account is blocked. Please contact support.",
+  },
+};
+let lang = (navigator.language || "ar").toLowerCase().startsWith("en") ? "en" : "ar";
+const $ = (s) => document.querySelector(s);
+const esc = (v) => String(v == null ? "" : v).replace(/[&<>"]/g, (c) => "&#" + c.charCodeAt(0) + ";");
+const t = (k) => T[lang][k];
+
+// ── What stays in this tab while ULine ID is open: the page's side of the link to the TV ──
+const KEEP = "frogi_tv";
+let s = null;
+try { s = JSON.parse(sessionStorage.getItem(KEEP)); } catch { /* none */ }
+const keep = () => { try { s ? sessionStorage.setItem(KEEP, JSON.stringify(s)) : sessionStorage.removeItem(KEEP); } catch { /* private mode */ } };
+
+async function post(path, body) {
+  let r, j;
+  try {
+    r = await fetch(API + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    j = await r.json();
+  } catch { throw new Error("net"); }
+  if (!r.ok) throw new Error(j && j.error || "net");
+  return j;
+}
+
+// ── The key only this page and the TV have ──
+const EC = { name: "ECDH", namedCurve: "P-256" };
+const b64 = (b) => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const unb64 = (v) => Uint8Array.from(atob(v.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
+async function aes(to) {
+  const mine = await crypto.subtle.importKey("jwk", s.key, EC, false, ["deriveBits"]);
+  const tv = await crypto.subtle.importKey("raw", unb64(s.tv), EC, false, []);
+  const shared = new Uint8Array(await crypto.subtle.deriveBits({ name: "ECDH", public: tv }, mine, 256));
+  const label = new TextEncoder().encode("frogi-tv:" + to + ":" + s.id), all = new Uint8Array(32 + label.length);
+  all.set(shared); all.set(label, 32);
+  return crypto.subtle.importKey("raw", await crypto.subtle.digest("SHA-256", all), "AES-GCM", false, ["encrypt", "decrypt"]);
+}
+async function lock(message) {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  return s.pub + "." + b64(iv) + "." + b64(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await aes("tv"), new TextEncoder().encode(JSON.stringify(message))));
+}
+async function open(box) {
+  const [iv, ct] = box.split(".").map(unb64);
+  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv }, await aes("page"), ct)));
+}
+
+/** Sends one step to the TV and shows what the TV answers to it. */
+async function tell(message) {
+  waiting();
+  s.n = (s.n || 0) + 1;
+  keep();
+  try {
+    await post("/tv/send", { id: s.id, page: s.page, box: await lock({ n: s.n, ...message }) });
+    await answer();
+  } catch (e) { failed(e.message); }
+}
+async function answer() {
+  for (const end = Date.now() + 100000; Date.now() < end;) {
+    let r = null;
+    try { r = await post("/tv/look", { id: s.id, page: s.page }); } catch (e) { if (e.message !== "net") throw e; }
+    if (r && r.box) {
+      const a = await open(r.box);
+      if (a.re === s.n) return show(a);
+    }
+    await new Promise((x) => setTimeout(x, 1500));
+  }
+  throw new Error("silent");
+}
+function show(a) {
+  s.last = a; keep();
+  if (a.step === "choose") choose(a);
+  else if (a.step === "details") details(a);
+  else if (a.step === "done") { s = null; keep(); view(`<div class="step"><div><h1>${t("done")}</h1><p class="sub">${t("doneSub")}</p></div></div>`); }
+  else code(a.error || t("expired"));
+}
+/** The TV did not answer: the same question again when there was one, else the code. */
+function failed(why) {
+  if (why === "silent" && s && s.last) return show({ ...s.last, error: t("silent") });
+  code(t({ expired: "expired", rate_limited: "many", account_blocked: "blocked", silent: "silent" }[why] || "net"));
+}
+
+// ── The steps ──
+function view(html) {
+  document.documentElement.lang = lang; document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+  $("#at").innerHTML = html;
+  const m = document.querySelector(".mask");
+  if (m && !(window.CSS && CSS.supports && CSS.supports("-webkit-text-security", "disc"))) { m.className = ""; m.type = "password"; }
+  document.querySelectorAll(".eye").forEach((b) => {
+    const i = b.previousElementSibling, css = i.className === "mask";
+    b.onclick = () => {
+      const on = b.getAttribute("aria-pressed") !== "true";
+      b.setAttribute("aria-pressed", on);
+      if (css) i.className = on ? "" : "mask"; else i.type = on ? "text" : "password";
+    };
+  });
+  const err = $(".note"); if (err) err.scrollIntoView({ block: "center" });
+}
+const head = (h, sub) => `<div><h1>${h}</h1><p class="sub">${sub}</p></div>`;
+const note = (e) => e ? `<div class="note" role="alert">${esc(e)}</div>` : "";
+const field = (id, label, input, eye) => `<div class="field"><label for="${id}">${label}</label><div class="box">${input}${eye ? `<button type="button" class="eye" aria-pressed="false" aria-label="${t("eye")}">${EYE}</button>` : ""}</div></div>`;
+const PLAIN = 'autocapitalize="off" autocorrect="off" spellcheck="false"';
+const waiting = () => view(`<div class="step"><div role="status"><h1>${t("wait")}</h1><p class="sub">${t("waitSub")}</p></div><div class="wait" aria-hidden="true"><i></i><i></i><i></i></div></div>`);
+
+/** 1. The code on the TV. Never filled in from the address: a link from somebody else must not sign in their TV. */
+function code(error) {
+  s = null; keep();
+  view(`<form>${head(t("title"), t("codeSub"))}${field("code", t("code"), `<input id="code" class="code" maxlength="7" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" required>`)}${note(error)}<button class="main">${t("go")}</button></form>`);
+  const i = $("#code");
+  i.oninput = () => { const v = i.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6); i.value = v.length > 3 ? v.slice(0, 3) + "-" + v.slice(3) : v; };
+  $("form").onsubmit = async (e) => {
+    e.preventDefault();
+    const b = $(".main"); b.disabled = true;
+    try {
+      const pair = await crypto.subtle.generateKey(EC, true, ["deriveBits"]);
+      const r = await post("/tv/code", { code: i.value.replace(/-/g, "") });
+      if (r.arabic === false) lang = "en"; else lang = "ar";
+      s = { id: r.id, page: r.page, login: r.login, tv: r.key, lang, key: await crypto.subtle.exportKey("jwk", pair.privateKey), pub: b64(await crypto.subtle.exportKey("raw", pair.publicKey)) };
+      keep();
+      location.href = r.url;            // 2. ULine ID, which comes back here
+      setTimeout(() => { b.disabled = false; }, 8000);
+    } catch (x) { code(t({ expired: "wrongCode", bad_request: "wrongCode", rate_limited: "many" }[x.message] || "net")); }
+  };
+}
+
+/** Signed in with ULine ID, but which FROGI account it opens is not known: asked once. */
+function choose(a) {
+  view(`<form>${head(t(a.exists ? "exists" : "earlier"), t(a.exists ? "existsSub" : "earlierSub"))}
+    ${field("email", t("email"), `<input id="email" type="email" autocomplete="username" autocapitalize="off" required value="${esc(a.typed || (a.exists ? a.email : ""))}">`)}
+    ${field("pass", t("pass"), `<input id="pass" type="password" autocomplete="current-password" required>`, true)}${note(a.error)}
+    <button class="main">${t("link")}</button></form>${a.exists ? "" : `<button class="other" id="new">${t("none")}</button>`}`);
+  $("form").onsubmit = (e) => { e.preventDefault(); tell({ link: { email: $("#email").value.trim(), password: $("#pass").value } }); };
+  if ($("#new")) $("#new").onclick = () => tell({ new: true });
+}
+
+/** 3. A step of its own (user, 2026-12-26), and only when the account holds no details, or they no longer work. */
+function details(a) {
+  const k = { ...(a.keep || {}), ...typed };
+  const fields = a.m3u
+    ? `${field("m3u", t("m3u"), `<textarea id="m3u" inputmode="url" ${PLAIN} placeholder="http://example.com/get.php?…" required>${esc(k.m3u)}</textarea>`).replace(/<\/div>$/, `<small>${t("m3uSub")}</small></div>`)}
+       ${field("epg", t("epg"), `<input id="epg" inputmode="url" ${PLAIN} value="${esc(k.epg)}">`)}`
+    : `${field("server", t("server"), `<input id="server" inputmode="url" ${PLAIN} placeholder="http://example.com:8080" required value="${esc(k.server)}">`)}
+       ${field("username", t("user"), `<input id="username" autocomplete="off" ${PLAIN} required value="${esc(k.username)}">`)}
+       ${field("password", t("pass"), `<input id="password" type="text" class="mask" autocomplete="off" ${PLAIN} required>`, true)}`;
+  view(`<form autocomplete="off">${head(t("iptv"), t("iptvSub"))}${a.email ? `<div class="who"><i>✓</i><b dir="ltr">${esc(a.email)}</b></div>` : ""}${fields}${note(a.error)}<button class="main">${t("send")}</button></form>`);
+  let told = false;
+  $("form").onsubmit = (e) => {
+    e.preventDefault();
+    const v = (id) => $("#" + id).value.trim();
+    // The phone's own suggestions can put the account's e-mail here.
+    if (!a.m3u && !told && v("username").includes("@")) {
+      told = true;
+      if (!$(".note")) $(".main").insertAdjacentHTML("beforebegin", note(" "));
+      $(".note").textContent = t("mix");
+      return;
+    }
+    typed = a.m3u ? { m3u: v("m3u"), epg: v("epg") } : { server: v("server"), username: v("username") };
+    tell(a.m3u ? { m3u: { url: typed.m3u, epg: typed.epg } } : { iptv: { ...typed, password: $("#password").value } });
+  };
+}
+let typed = {};   // a refused try comes back filled in, all but the password
+
+// ── Back from ULine ID, or opened afresh ──
+const q = new URLSearchParams(location.search);
+if (q.get("u")) history.replaceState(null, "", location.pathname);
+if (s && s.lang) lang = s.lang;
+if (q.get("u")) {
+  if (!s || s.login !== q.get("u")) code(t("expired"));
+  else if (q.get("t")) tell({ login: s.login, ticket: q.get("t") });
+  else code(t({ account_blocked: "blocked", busy: "net" }[q.get("e")] || "expired"));
+} else if (s && s.n) { waiting(); answer().catch((e) => failed(e.message)); }   // reloaded
+else code();
+</script>
+</body>
+</html>

@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FROGI HOME · حذف الحساب</title>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://id.uline.site/static/button.css">
 <style>
 :root{color-scheme:dark;--bg:#07110d;--card:#0f1c17;--ink:#f2f5f3;--muted:#9fb0a8;--line:rgba(255,255,255,.10);--green:#9be205;--red:#e5484d}
 *{box-sizing:border-box}
@@ -28,9 +29,8 @@ button:disabled{opacity:.5;cursor:default}
 .lang{float:left;background:none;border:1px solid var(--line);color:var(--muted);width:auto;padding:6px 12px;font-size:13px}
 [dir=ltr] .lang{float:right}
 footer{color:var(--muted);font-size:13px;margin-top:30px}
-/* The ready button of UnlimitedLine/uline-id (CONNECT.md), over the card's width. */
-.uline-id-button{display:flex;align-items:center;justify-content:center;gap:12px;min-height:52px;padding:0 22px 0 26px;border:1px solid #3d3d44;border-radius:12px;background:#000;color:#fff;font:600 16px/1.4 'IBM Plex Sans Arabic','Segoe UI',Tahoma,sans-serif;text-decoration:none;cursor:pointer}
-.uline-id-button img{border-radius:8px}.uline-id-button:hover{background:#1c1c20}.uline-id-button:focus-visible{outline:3px solid #ffb648;outline-offset:2px}
+/* The ready button of UnlimitedLine/uline-id, look 4: its style comes from id.uline.site, only the width is ours. */
+a.uline-id-button{width:100%}
 .or{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:14px;margin:18px 0 4px}.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
 .back .pass,.back .uline{display:none}#known{display:none}.back #known{display:block}
 </style>
@@ -59,7 +59,7 @@ footer{color:var(--muted);font-size:13px;margin-top:30px}
   <form class="card" id="f" autocomplete="on">
     <h2 data-t="formH"></h2>
     <div class="uline">
-      <a class="uline-id-button" id="uline" href="#f"><img src="https://id.uline.site/static/id/mark.png" alt="" width="32" height="32"><span data-t="uline"></span></a>
+      <a class="uline-id-button uline-look-4" id="uline" href="#f"><span data-t="uline"></span></a>
       <div class="or" data-t="or"></div>
     </div>
     <p id="known" class="ok" data-t="known"></p>

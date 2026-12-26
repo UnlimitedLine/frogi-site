@@ -28,6 +28,11 @@ button:disabled{opacity:.5;cursor:default}
 .lang{float:left;background:none;border:1px solid var(--line);color:var(--muted);width:auto;padding:6px 12px;font-size:13px}
 [dir=ltr] .lang{float:right}
 footer{color:var(--muted);font-size:13px;margin-top:30px}
+/* The ready button of UnlimitedLine/uline-id (CONNECT.md), over the card's width. */
+.uline-id-button{display:flex;align-items:center;justify-content:center;gap:12px;min-height:52px;padding:0 22px 0 26px;border:1px solid #3d3d44;border-radius:12px;background:#000;color:#fff;font:600 16px/1.4 'IBM Plex Sans Arabic','Segoe UI',Tahoma,sans-serif;text-decoration:none;cursor:pointer}
+.uline-id-button img{border-radius:8px}.uline-id-button:hover{background:#1c1c20}.uline-id-button:focus-visible{outline:3px solid #ffb648;outline-offset:2px}
+.or{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:14px;margin:18px 0 4px}.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.back .pass,.back .uline{display:none}#known{display:none}.back #known{display:block}
 </style>
 </head>
 <body>
@@ -48,15 +53,22 @@ footer{color:var(--muted);font-size:13px;margin-top:30px}
       <li data-t="w1"></li><li data-t="w2"></li><li data-t="w3"></li><li data-t="w4"></li>
     </ul>
     <h2 data-t="keepH" style="margin-top:14px"></h2>
-    <ul><li data-t="k1"></li><li data-t="k2"></li></ul>
+    <ul><li data-t="k1"></li><li data-t="k2"></li><li data-t="k3"></li></ul>
   </div>
 
   <form class="card" id="f" autocomplete="on">
     <h2 data-t="formH"></h2>
+    <div class="uline">
+      <a class="uline-id-button" id="uline" href="#f"><img src="https://id.uline.site/static/id/mark.png" alt="" width="32" height="32"><span data-t="uline"></span></a>
+      <div class="or" data-t="or"></div>
+    </div>
+    <p id="known" class="ok" data-t="known"></p>
+    <div class="pass">
     <label for="email" data-t="email"></label>
     <input id="email" name="email" type="email" required autocomplete="email" dir="ltr">
     <label for="pw" data-t="pw"></label>
     <input id="pw" name="password" type="password" required autocomplete="current-password" dir="ltr">
+    </div>
     <div class="check"><input id="sure" type="checkbox" required><label for="sure" data-t="sure" style="margin:0"></label></div>
     <button id="go" type="submit" data-t="btn"></button>
     <div class="msg" id="msg" role="status"></div>
@@ -66,6 +78,8 @@ footer{color:var(--muted);font-size:13px;margin-top:30px}
 </div>
 <script>
 const API = "https://lruzzoayezxyjhfyzpmb.supabase.co/functions/v1/frogi-api/account/delete-web";
+const ULINE = "https://lruzzoayezxyjhfyzpmb.supabase.co/functions/v1/frogi-uline";
+const PAGE = "https://unlimitedline.github.io/frogi-site/delete-account.html"; // the only page the server comes back to
 const T = {
   ar: {
     title: "حذف حساب FROGI HOME",
@@ -73,10 +87,13 @@ const T = {
     inAppH: "من داخل التطبيق",
     inApp: "تقدر تحذفه كذلك من الشاشة: الإعدادات ← الاشتراك ← حذف الحساب.",
     whatH: "وش ينحذف",
-    w1: "حسابك (الإيميل وكلمة المرور).", w2: "باقتك وساعات المشاهدة المتبقية.",
+    w1: "حسابك (الإيميل وكلمة المرور، وربطه بحساب ULine ID).", w2: "باقتك وساعات المشاهدة المتبقية.",
     w3: "الأجهزة المربوطة بالحساب، وتطلع منها كلها.", w4: "سجل المدفوعات المربوط بالحساب، والمفضلة ومتابعة المشاهدة المحفوظة.",
     keepH: "وش يبقى",
     k1: "سجل الساعات المجانية الخاص بالشاشة نفسها (مو بحسابك)، عشان ما تتجدد بحساب جديد.",
+    uline: "التأكيد بحساب ULine ID", or: "أو بالبريد وكلمة المرور", known: "✓ تأكدنا من حسابك في ULine ID. بقي أن تؤكد الحذف.",
+    none: "لا يوجد حساب FROGI مرتبط بحساب ULine ID هذا.", again: "انتهت مدة التأكيد. أعد التأكيد بحساب ULine ID.",
+    k3: "حسابك في ULine ID نفسه، لأنه ليس خاصًا بتطبيق FROGI HOME.",
     k2: "الحذف فوري ونهائي، وما نقدر نرجّع الحساب أو الباقة بعده. الاشتراك المدفوع لا يُسترد.",
     formH: "احذف حسابي", email: "الإيميل", pw: "كلمة المرور",
     sure: "فاهم إن الحذف نهائي وإن باقتي بتنحذف معه.", btn: "احذف الحساب نهائياً",
@@ -90,10 +107,13 @@ const T = {
     inAppH: "In the app",
     inApp: "You can also delete it on the TV: Settings → Subscription → Delete account.",
     whatH: "What is deleted",
-    w1: "Your account (e-mail and password).", w2: "Your plan and remaining viewing hours.",
+    w1: "Your account (e-mail and password, and its link to your ULine ID).", w2: "Your plan and remaining viewing hours.",
     w3: "The devices linked to the account, which are all signed out.", w4: "The payment records linked to the account, and saved favorites and watch progress.",
     keepH: "What is kept",
     k1: "The TV's own free-hours record (not tied to you), so a new account on that TV does not start over.",
+    uline: "Confirm with ULine ID", or: "or with e-mail and password", known: "✓ Your ULine ID is confirmed. One step left: confirm the deletion.",
+    none: "No FROGI account is linked to this ULine ID.", again: "The confirmation has expired. Confirm with ULine ID again.",
+    k3: "Your ULine ID itself, because it is not only for FROGI HOME.",
     k2: "Deletion is immediate and permanent; the account and plan cannot be restored. Paid plans are not refunded.",
     formH: "Delete my account", email: "E-mail", pw: "Password",
     sure: "I understand this is permanent and my plan is deleted with it.", btn: "Delete account permanently",
@@ -111,17 +131,49 @@ function paint() {
   $("lang").textContent = lang === "ar" ? "English" : "العربية";
 }
 $("lang").onclick = () => { lang = lang === "ar" ? "en" : "ar"; paint(); };
+// Confirmed with ULine ID (2026-12-26): there and back, with a secret that stays in this tab; then only the deletion is left.
+let back = null;
+function known(v) {
+  back = v;
+  $("f").classList.toggle("back", !!v);
+  $("email").required = $("pw").required = !v;
+}
+$("uline").onclick = async (e) => {
+  e.preventDefault();
+  const m = $("msg");
+  m.className = "msg"; m.textContent = "";
+  try {
+    const r = await fetch(ULINE + "/begin", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ return: PAGE }) });
+    const j = await r.json();
+    if (!r.ok) throw 0;
+    sessionStorage.setItem("uline", JSON.stringify({ id: j.id, secret: j.secret, lang }));
+    location.href = j.url;
+  } catch { m.className = "msg err"; m.textContent = T[lang].fail; }
+};
+(() => {
+  const q = new URLSearchParams(location.search);
+  if (!q.get("u")) return;
+  let s = null;
+  try { s = JSON.parse(sessionStorage.getItem("uline")); sessionStorage.removeItem("uline"); } catch { /* below */ }
+  history.replaceState(null, "", location.pathname);
+  if (s && s.lang) lang = s.lang;
+  if (s && s.id === q.get("u") && q.get("t")) known({ id: s.id, secret: s.secret, ticket: q.get("t") });
+  else { $("msg").className = "msg err"; $("msg").textContent = T[lang].again; }
+  $("f").scrollIntoView();
+})();
 $("f").onsubmit = async (e) => {
   e.preventDefault();
   const m = $("msg"), b = $("go");
   b.disabled = true; m.className = "msg"; m.textContent = T[lang].busy;
   try {
-    const r = await fetch(API, { method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email: $("email").value.trim(), password: $("pw").value }) });
+    const r = await fetch(back ? ULINE + "/delete" : API, { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(back || { email: $("email").value.trim(), password: $("pw").value }) });
     const j = await r.json().catch(() => ({}));
-    if (r.ok && j.ok) { m.className = "msg ok"; m.textContent = T[lang].done; $("f").reset(); return; }
+    if (r.ok && j.ok) { m.className = "msg ok"; m.textContent = T[lang].done; $("f").reset(); known(null); return; }
     m.className = "msg err";
-    m.textContent = j.error === "invalid_credentials" ? T[lang].bad : j.error === "rate_limited" ? T[lang].many : T[lang].fail;
+    if (back && (j.error === "expired" || j.error === "not_found")) known(null);
+    m.textContent = j.error === "expired" ? T[lang].again : j.error === "not_found" ? T[lang].none : j.error === "invalid_credentials" ? T[lang].bad : j.error === "rate_limited" ? T[lang].many : T[lang].fail;
   } catch { m.className = "msg err"; m.textContent = T[lang].fail; }
   b.disabled = false;
 };

@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>دعوة إلى FROGI HOME</title>
+<meta name="description" content="أفلامك ومسلسلاتك وقنواتك على شاشتك، بلا إعلانات.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="دعوة إلى FROGI HOME">
+<meta property="og:description" content="أفلامك ومسلسلاتك وقنواتك على شاشتك، بلا إعلانات.">
+<meta property="og:image" content="https://unlimitedline.github.io/frogi-site/i/frogi.png">
+<meta name="twitter:card" content="summary">
+<!--
+  The invite link of an account. Publish this folder as frogi-site/i/.
+    /i/?CODE          what a friend opens. It goes once through frogi-uline's /invite, which counts the opening and keeps
+                      the code in this browser for the sign-in, and comes back as ?CODE&ok (or &no: no such link).
+    /i/#share=CODE    what the QR on the owner's own TV opens: the same link, to send. Counts nothing and keeps nothing.
+-->
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#07110d;--ink:#f2f5f3;--muted:#a9b8b1;--line:rgba(255,255,255,.16);--green:#9be205}
+*{box-sizing:border-box}
+body{margin:0;min-height:100svh;background:var(--bg);color:var(--ink);font:17px/1.7 "IBM Plex Sans Arabic",system-ui,sans-serif}
+main{width:100%;max-width:460px;margin:0 auto;padding:40px 24px 48px}
+.logo{display:block;width:84px;height:84px;border-radius:50%;margin-bottom:22px}
+h1{font-size:30px;line-height:1.35;margin:0 0 8px;text-wrap:balance}
+.sub{color:var(--muted);margin:0 0 30px}
+ol{list-style:none;margin:0;padding:0}
+li{display:flex;gap:14px;padding:16px 0;border-top:1px solid var(--line)}
+li>b{flex:none;width:28px;font-size:22px;line-height:1.35;color:var(--green)}
+li strong{display:block;font-weight:600}
+li p{margin:2px 0 0;color:var(--muted);font-size:16px;overflow-wrap:anywhere}
+bdi{display:block;color:var(--ink);font-size:15px;white-space:nowrap}
+.code{display:block;margin:26px 0 0;padding:16px;border:1px solid var(--line);border-radius:18px;text-align:center}
+.code span{display:block;color:var(--muted);font-size:15px}
+.code b{display:block;font-size:30px;letter-spacing:5px;line-height:1.5;user-select:all;-webkit-user-select:all}
+.link{direction:ltr;padding:14px 16px;border:1px solid var(--line);border-radius:14px;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
+.b{display:block;width:100%;min-height:54px;padding:12px;border-radius:28px;border:1px solid var(--line);background:none;color:var(--ink);font-family:inherit;font-size:17px;font-weight:600;line-height:1.6;text-align:center;text-decoration:none;margin-top:12px;cursor:pointer}
+.b.go{background:var(--green);border-color:var(--green);color:#0b1a06;font-weight:700}
+.b:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.end{margin:22px 0 0;color:var(--muted);font-size:15px}
+[hidden]{display:none}
+</style>
+</head>
+<body>
+<main id="at"></main>
+<script>
+const HOP = "https://lruzzoayezxyjhfyzpmb.supabase.co/functions/v1/frogi-uline/invite?c=";
+const APK = "https://unlimitedline.github.io/frogi-site/frogi-home.apk";
+const ar = !/^en/i.test(navigator.language || "ar");
+const T = ar ? {
+  title: "صديقك يدعوك إلى FROGI HOME", sub: "أفلامك ومسلسلاتك وقنواتك على شاشتك، بلا إعلانات.",
+  s1: "ثبّت التطبيق على شاشتك", t1: "على Android TV وGoogle TV: افتح تطبيق Downloader واكتب فيه", t1b: "شاشات LG: قريبًا في متجر LG.",
+  s2: "أنشئ حسابك من هذا الجوال", t2: "افتح FROGI HOME وامسح الرمز الظاهر على الشاشة، وتُحسب الدعوة لصديقك تلقائيًا.",
+  s3: "أو اكتب رمز الدعوة على الشاشة", t3: "إذا أنشأت حسابك من جهاز آخر: الإعدادات، ثم الاشتراك، ثم «لديّ رمز دعوة». خلال 30 يومًا من إنشاء الحساب.",
+  code: "رمز الدعوة", copyCode: "نسخ الرمز", copied: "تم النسخ ✓",
+  badTitle: "رابط الدعوة غير صحيح", bad: "اطلب من صديقك أن يرسل الرابط مرة أخرى. ويمكنك استخدام FROGI HOME بدون دعوة.", apk: "تنزيل FROGI HOME",
+  shTitle: "أرسل رابطك لأصدقائك", sh: "لك شهر Ultra مجاني عن كل صديق ينشئ حسابه من رابطك ويشترك في Ultra.", share: "مشاركة الرابط", wa: "إرسال بواتساب", copy: "نسخ الرابط",
+  msg: "أدعوك إلى FROGI HOME: أفلامك ومسلسلاتك وقنواتك على شاشتك، بلا إعلانات.",
+} : {
+  title: "A friend invited you to FROGI HOME", sub: "Your movies, series and channels on your TV, with no ads.",
+  s1: "Install the app on your TV", t1: "On Android TV and Google TV: open the Downloader app and enter", t1b: "LG TVs: coming soon to the LG Content Store.",
+  s2: "Create your account from this phone", t2: "Open FROGI HOME and scan the code on the TV. Your friend's invitation counts by itself.",
+  s3: "Or enter the invite code on the TV", t3: "If you made your account on another device: Settings, then Subscription, then “I have an invite code”. Within 30 days of making the account.",
+  code: "Invite code", copyCode: "Copy the code", copied: "Copied ✓",
+  badTitle: "This invite link is not right", bad: "Ask your friend to send it again. You can also use FROGI HOME without an invitation.", apk: "Download FROGI HOME",
+  shTitle: "Send your link to friends", sh: "You get a free month of Ultra for each friend who makes an account from your link and subscribes to Ultra.", share: "Share the link", wa: "Send on WhatsApp", copy: "Copy the link",
+  msg: "Join me on FROGI HOME: your movies, series and channels on your TV, with no ads.",
+};
+document.documentElement.lang = ar ? "ar" : "en";
+document.documentElement.dir = ar ? "rtl" : "ltr";
+
+const at = document.getElementById("at");
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function head(title, sub) {
+  const img = el("img", "logo"); img.src = "frogi.png"; img.alt = "FROGI HOME";
+  document.title = title;
+  at.replaceChildren(img, el("h1", "", title), el("p", "sub", sub));
+}
+function copier(text, label, cls) {
+  const b = el("button", cls, label);
+  b.onclick = async () => {
+    try { await navigator.clipboard.writeText(text); b.textContent = T.copied; setTimeout(() => { b.textContent = label; }, 2000); }
+    catch { const s = getSelection(), n = document.querySelector("[data-pick]"); s.removeAllRanges(); const r = document.createRange(); r.selectNodeContents(n); s.addRange(r); }
+  };
+  return b;
+}
+function step(n, title, ...lines) {
+  const li = el("li"), box = el("div");
+  box.append(el("strong", "", title), ...lines);
+  li.append(el("b", "", n), box);
+  return li;
+}
+const CODE = /^[A-Z0-9]{8}$/;
+
+function share(code) {
+  const link = location.origin + location.pathname + "?" + code;
+  head(T.shTitle, T.sh);
+  const box = el("div", "link", link); box.dataset.pick = "";
+  at.append(box);
+  const can = !!navigator.share;
+  if (can) {
+    const b = el("button", "b go", T.share);
+    b.onclick = () => navigator.share({ text: T.msg, url: link }).catch(() => {});
+    at.append(b);
+  }
+  const wa = el("a", "b" + (can ? "" : " go"), T.wa);
+  wa.href = "https://wa.me/?text=" + encodeURIComponent(T.msg + "\n" + link);
+  at.append(wa, copier(link, T.copy, "b"));
+}
+
+function guest(code) {
+  head(T.title, T.sub);
+  const where = el("p", "", T.t1 + " "); const u = el("bdi", "", APK.replace("https://", "")); u.dir = "ltr"; where.append(u);
+  const steps = el("ol");
+  steps.append(step(1, T.s1, where, el("p", "", T.t1b)), step(2, T.s2, el("p", "", T.t2)), step(3, T.s3, el("p", "", T.t3)));
+  const box = el("div", "code"), c = el("b", "", code); c.dir = "ltr"; c.dataset.pick = "";
+  box.append(el("span", "", T.code), c);
+  at.append(steps, box, copier(code, T.copyCode, "b"));
+}
+
+function wrong() {
+  head(T.badTitle, T.bad);
+  const a = el("a", "b go", T.apk); a.href = "../"; at.append(a);
+}
+
+const mine = /^#share=([A-Za-z0-9]{8})$/.exec(location.hash)?.[1];
+const [raw, said] = location.search.slice(1).split("&");
+const code = (raw || "").replace(/=$/, "").toUpperCase();
+if (mine) share(mine.toUpperCase());
+else if (!CODE.test(code) || said === "no") wrong();
+// A top-level visit, not a fetch: only that way may the browser keep the function's cookie.
+else if (said !== "ok") { guest(code); location.replace(HOP + code); }
+else guest(code);
+</script>
+</body>
+</html>

@@ -110,11 +110,15 @@ function share(code) {
   at.append(wa, copier(link, T.copy, "b"));
 }
 
+// The code can be typed on the TV only in the app version that has «لديّ رمز دعوة»; true when that one is in people's hands.
+const CODE_ON_TV = false;
 function guest(code) {
   head(T.title, T.sub);
   const where = el("p", "", T.t1 + " "); const u = el("bdi", "", APK.replace("https://", "")); u.dir = "ltr"; where.append(u);
   const steps = el("ol");
-  steps.append(step(1, T.s1, where, el("p", "", T.t1b)), step(2, T.s2, el("p", "", T.t2)), step(3, T.s3, el("p", "", T.t3)));
+  steps.append(step(1, T.s1, where, el("p", "", T.t1b)), step(2, T.s2, el("p", "", T.t2)));
+  if (!CODE_ON_TV) { at.append(steps); return; }
+  steps.append(step(3, T.s3, el("p", "", T.t3)));
   const box = el("div", "code"), c = el("b", "", code); c.dir = "ltr"; c.dataset.pick = "";
   box.append(el("span", "", T.code), c);
   at.append(steps, box, copier(code, T.copyCode, "b"));
